@@ -1,0 +1,13 @@
+// Add this disk inside the existing 'disks' array in config/filesystems.php.
+// The bucket must be PRIVATE. Do not expose the S3 secret to Android.
+'supabase' => [
+    'driver' => 's3',
+    'key' => env('SUPABASE_S3_ACCESS_KEY_ID'),
+    'secret' => env('SUPABASE_S3_SECRET_ACCESS_KEY'),
+    'region' => env('SUPABASE_S3_REGION'), // Use the project's actual region from Supabase.
+    'bucket' => env('SUPABASE_STORAGE_BUCKET', 'laporfasilitas-private'),
+    'endpoint' => env('SUPABASE_S3_ENDPOINT'),
+    'use_path_style_endpoint' => true,
+    'throw' => true,
+    'visibility' => 'private',
+],

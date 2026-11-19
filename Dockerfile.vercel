@@ -1,0 +1,43 @@
+# Vercel Container Runtime image for LaporFasilitas (Laravel 13 / PHP 8.3+).
+# This image serves HTTP only. Database, object storage, and queue state are external.
+FROM dunglas/frankenphp:1-php8.4
+
+RUN install-php-extensions \
+    pdo_pgsql \
+    mbstring \
+    intl \
+    opcache \
+    zip \
+    exif \
+    gd
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY . .
+
+# Composer scripts run after the application source has been copied.
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --no-interaction \
+    --optimize-autoloader
+
+RUN mkdir -p \
+      storage/framework/cache/data \
+      storage/framework/sessions \
+      storage/framework/views \
+      storage/logs \
+      bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY deployment/vercel/Caddyfile /etc/frankenphp/Caddyfile
+
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr
+
+EXPOSE 80
+
+# Vercel injects PORT. The HTTP server must bind to 0.0.0.0:$PORT.
+CMD ["sh", "-lc", "frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile"]

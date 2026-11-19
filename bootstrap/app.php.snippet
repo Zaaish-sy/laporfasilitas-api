@@ -1,0 +1,47 @@
+// Merge this into the existing bootstrap/app.php configuration.
+// Laravel 13 install:api already adds the API route file to withRouting().
+
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Str;
+
+// Inside ->withExceptions(function (Exceptions $exceptions): void { ... }):
+$exceptions->render(function (ValidationException $exception, Request $request) {
+    if (!$request->is('api/*')) return null;
+
+    return response()->json([
+        'error' => [
+            'code' => 'VALIDATION_ERROR',
+            'message' => 'Data yang dikirim belum sesuai.',
+            'details' => $exception->errors(),
+            'request_id' => (string) Str::uuid(),
+        ],
+    ], $exception->status);
+});
+
+$exceptions->render(function (AuthenticationException $exception, Request $request) {
+    if (!$request->is('api/*')) return null;
+
+    return response()->json([
+        'error' => [
+            'code' => 'UNAUTHENTICATED',
+            'message' => 'Silakan login terlebih dahulu.',
+            'request_id' => (string) Str::uuid(),
+        ],
+    ], 401);
+});
+
+$exceptions->render(function (AuthorizationException $exception, Request $request) {
+    if (!$request->is('api/*')) return null;
+
+    return response()->json([
+        'error' => [
+            'code' => 'FORBIDDEN',
+            'message' => 'Kamu tidak memiliki izin untuk melakukan tindakan ini.',
+            'request_id' => (string) Str::uuid(),
+        ],
+    ], 403);
+});
