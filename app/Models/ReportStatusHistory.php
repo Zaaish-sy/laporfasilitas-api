@@ -16,6 +16,11 @@ class ReportStatusHistory extends Model
     protected $keyType = 'string';
     protected $fillable = ['report_id', 'changed_by', 'status_type', 'old_status', 'new_status', 'reason'];
 
+    protected function casts(): array
+    {
+        return ['created_at' => 'immutable_datetime'];
+    }
+
     public function report(): BelongsTo { return $this->belongsTo(Report::class, 'report_id'); }
     public function actor(): BelongsTo { return $this->belongsTo(User::class, 'changed_by'); }
 }
