@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -70,8 +71,20 @@ return Application::configure(basePath: dirname(__DIR__))
                     'code' => 'NOT_FOUND',
                     'message' => 'Data tidak ditemukan.',
                     'request_id' => (string) Str::uuid(),
-            ],
-        ], 404);
-    });
+                ],
+            ], 404);
+        });
+
+        $exceptions->render(function (TooManyRequestsHttpException $exception, Request $request) {
+            if (!$request->is('api/*')) return null;
+
+            return response()->json([
+                'error' => [
+                    'code' => 'RATE_LIMITED',
+                    'message' => 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.',
+                    'request_id' => (string) Str::uuid(),
+                ],
+            ], 429, $exception->getHeaders());
+        });
         
     })->create();
