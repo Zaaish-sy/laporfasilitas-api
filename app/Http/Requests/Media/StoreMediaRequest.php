@@ -12,7 +12,7 @@ class StoreMediaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max('8mb')],
+            'file' => ['required', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(config('laporfasilitas.media_max_kb'))],
         ];
     }
 }

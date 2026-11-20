@@ -2,6 +2,7 @@
 
 return [
     'media_disk' => env('LAPORFASILITAS_MEDIA_DISK', 'supabase'),
+    'media_max_kb' => 4096,
     'ai' => [
         // Do not dispatch a database-queue job until a real worker is deployed.
         'dispatch_enabled' => (bool) env('AI_DISPATCH_ENABLED', false),

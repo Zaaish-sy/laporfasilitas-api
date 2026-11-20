@@ -33,6 +33,8 @@ RUN mkdir -p \
 
 COPY deployment/vercel/Caddyfile /etc/frankenphp/Caddyfile
 
+COPY deployment/vercel/php-limits.ini /usr/local/etc/php/conf.d/zz-php-limits.ini
+
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr
