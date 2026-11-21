@@ -56,7 +56,7 @@ class ModerationApiTest extends TestCase
         $this->assertSame(6, DB::table('report_status_histories')->where('report_id', $report->id)->count());
 
         // The report is public now, for guests as well.
-        $this->flushHeaders();
+        $this->actAsGuest();
         $this->getJson("/api/v1/reports/{$report->id}")->assertOk();
     }
 
@@ -97,7 +97,7 @@ class ModerationApiTest extends TestCase
             ->assertJsonPath('data.report.publication_status', 'hidden')
             ->assertJsonPath('data.report.moderation_status', 'approved');
 
-        $this->flushHeaders();
+        $this->actAsGuest();
         $this->getJson("/api/v1/reports/{$report->id}")->assertForbidden();
     }
 
@@ -212,6 +212,16 @@ class ModerationApiTest extends TestCase
             ->assertJsonPath('data.0.id', $pending->id)
             ->assertJsonPath('data.0.moderation_status', 'pending_review')
             ->assertJsonPath('data.0.version', 1);
+    }
+
+    /**
+     * Drops the bearer header and the guard's cached user. Without the second step the
+     * Sanctum guard keeps the previous request's user and "guest" requests stay authenticated.
+     */
+    private function actAsGuest(): void
+    {
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
     }
 
     private function createPendingReport(): Report
