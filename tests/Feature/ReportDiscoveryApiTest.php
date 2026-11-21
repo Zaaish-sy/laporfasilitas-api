@@ -46,9 +46,57 @@ class ReportDiscoveryApiTest extends TestCase
             ->assertJsonMissing(['status_type' => 'moderation']);
     }
 
+    public function test_owner_sees_internal_status_history_with_iso_timestamps(): void
+    {
+        [$report, , $owner] = $this->createReportWithOwner('Timeline pemilik', -0.5022, 117.1537);
+
+        $response = $this->withToken($this->tokenFor($owner))
+            ->getJson("/api/v1/reports/{$report->id}/status-history")
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonFragment(['status_type' => 'moderation'])
+            ->assertJsonStructure([
+                'data' => ['*' => ['id', 'status_type', 'old_status', 'new_status', 'reason', 'actor', 'created_at']],
+            ]);
+
+        // Regression: created_at must be serialised as ISO 8601 (it used to raise a 500).
+        foreach ($response->json('data.*.created_at') as $createdAt) {
+            $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/', $createdAt);
+        }
+    }
+
+    public function test_admin_sees_internal_status_history_of_unpublished_report(): void
+    {
+        [$report] = $this->createReportWithOwner('Laporan menunggu', -0.5022, 117.1537, $this->unpublishedState());
+        $admin = $this->createUserWithRole('admin');
+
+        $this->withToken($this->tokenFor($admin))
+            ->getJson("/api/v1/reports/{$report->id}/status-history")
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonFragment(['status_type' => 'moderation']);
+    }
+
+    public function test_stranger_and_guest_cannot_view_status_history_of_unpublished_report(): void
+    {
+        [$report] = $this->createReportWithOwner('Laporan privat', -0.5022, 117.1537, $this->unpublishedState());
+        $stranger = $this->createUserWithRole('user');
+        $url = "/api/v1/reports/{$report->id}/status-history";
+
+        // Guest first: withToken() persists its header for the rest of the test.
+        $this->getJson($url)
+            ->assertForbidden()
+            ->assertJsonPath('error.code', 'FORBIDDEN');
+
+        $this->withToken($this->tokenFor($stranger))
+            ->getJson($url)
+            ->assertForbidden()
+            ->assertJsonPath('error.code', 'FORBIDDEN');
+    }
+
     public function test_report_owner_can_view_ai_analysis_but_not_raw_model_payload(): void
     {
-        [$report, $image, $owner] = $this->createPublishedReportWithOwner('AI report', -0.5022, 117.1537);
+        [$report, $image, $owner] = $this->createReportWithOwner('AI report', -0.5022, 117.1537);
 
         AiAnalysis::create([
             'report_image_id' => $image->id,
@@ -63,9 +111,7 @@ class ReportDiscoveryApiTest extends TestCase
             'completed_at' => now(),
         ]);
 
-        $token = $owner->createToken('test-device', ['mobile'])->plainTextToken;
-
-        $this->withToken($token)
+        $this->withToken($this->tokenFor($owner))
             ->getJson("/api/v1/reports/{$report->id}/ai-analysis")
             ->assertOk()
             ->assertJsonPath('data.0.report_image_id', $image->id)
@@ -75,20 +121,48 @@ class ReportDiscoveryApiTest extends TestCase
 
     private function createPublishedReport(string $title, float $lat, float $lng): Report
     {
-        return $this->createPublishedReportWithOwner($title, $lat, $lng)[0];
+        return $this->createReportWithOwner($title, $lat, $lng)[0];
     }
 
-    /** @return array{Report, ReportImage, User} */
-    private function createPublishedReportWithOwner(string $title, float $lat, float $lng): array
+    /** @return array<string, string|null> */
+    private function unpublishedState(): array
     {
-        $owner = User::create([
-            'name' => 'Report Owner',
+        return [
+            'moderation_status' => 'pending_review',
+            'publication_status' => 'unpublished',
+            'resolution_status' => 'not_started',
+            'published_at' => null,
+        ];
+    }
+
+    private function createUserWithRole(string $role): User
+    {
+        $user = User::create([
+            'name' => 'Test ' . $role,
             'email' => Str::uuid() . '@example.test',
             'password_hash' => Hash::make('StrongPass123!'),
             'account_status' => 'active',
         ]);
-        $owner->assignRole('user');
+        $user->assignRole($role);
 
+        return $user;
+    }
+
+    private function tokenFor(User $user): string
+    {
+        return $user->createToken('test-device', ['mobile'])->plainTextToken;
+    }
+
+    /**
+     * Creates a report with one photo. Published by default; pass status overrides
+     * (for example unpublishedState()) to create reports in other lifecycle states.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array{Report, ReportImage, User}
+     */
+    private function createReportWithOwner(string $title, float $lat, float $lng, array $overrides = []): array
+    {
+        $owner = $this->createUserWithRole('user');
         $category = Category::query()->where('slug', 'jalan-berlubang')->firstOrFail();
         $media = MediaFile::create([
             'uploaded_by' => $owner->id,
@@ -97,8 +171,8 @@ class ReportDiscoveryApiTest extends TestCase
             'file_size' => 1024,
         ]);
 
-        [$report, $image] = DB::transaction(function () use ($owner, $category, $media, $title, $lat, $lng) {
-            $report = Report::create([
+        [$report, $image] = DB::transaction(function () use ($owner, $category, $media, $title, $lat, $lng, $overrides) {
+            $report = Report::create(array_merge([
                 'user_id' => $owner->id,
                 'category_id' => $category->id,
                 'title' => $title,
@@ -109,7 +183,7 @@ class ReportDiscoveryApiTest extends TestCase
                 'publication_status' => 'published',
                 'resolution_status' => 'awaiting_action',
                 'published_at' => now(),
-            ]);
+            ], $overrides));
 
             $image = ReportImage::create([
                 'report_id' => $report->id,
