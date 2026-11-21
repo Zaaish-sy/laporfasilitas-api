@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\Admin\ModerationController;
 use App\Http\Middleware\IdempotencyKeyMiddleware;
 use App\Http\Middleware\UseSanctumGuard;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/reports', [ReportController::class, 'store'])
             ->middleware(['throttle:report-create', IdempotencyKeyMiddleware::class])
             ->name('reports.store');
+
+        Route::prefix('admin')->name('admin.')->group(function (): void {
+            Route::get('/reports/review-queue', [ModerationController::class, 'queue'])->name('reports.review-queue');
+            Route::post('/reports/{report}/moderation', [ModerationController::class, 'store'])->name('reports.moderation');
+        });
     });
 
         Route::middleware(UseSanctumGuard::class)->group(function (): void {

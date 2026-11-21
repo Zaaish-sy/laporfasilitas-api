@@ -33,6 +33,7 @@ class ReportResource extends JsonResource
             'moderation_status' => $this->when($canSeeInternal, $this->moderation_status),
             'publication_status' => $this->when($canSeeInternal, $this->publication_status),
             'resolution_status' => $this->resolution_status,
+            'version' => $this->when($canSeeInternal, fn () => (int) $this->version),
             'distance_m' => $this->when(
                 array_key_exists('distance_m', $this->resource->getAttributes()),
                 fn () => (int) round((float) $this->distance_m)
