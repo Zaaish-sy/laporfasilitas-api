@@ -32,8 +32,8 @@ RUN mkdir -p \
     && chown -R www-data:www-data storage bootstrap/cache
 
 COPY deployment/vercel/Caddyfile /etc/frankenphp/Caddyfile
-
 COPY deployment/vercel/php-limits.ini /usr/local/etc/php/conf.d/zz-php-limits.ini
+COPY deployment/vercel/php-hardening.ini /usr/local/etc/php/conf.d/zz-php-hardening.ini
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
