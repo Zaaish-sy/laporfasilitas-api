@@ -50,7 +50,7 @@ Vercel menjalankan container sebagai HTTP Function dan container harus listen pa
 4. Buka Storage dan buat bucket bernama `laporfasilitas-private`.
 5. Set bucket menjadi **Private**.
 6. Batasi MIME ke `image/jpeg`, `image/png`, `image/webp` (sesuaikan validator yang dipakai).
-7. Set batas file sesuai kontrak API (8 MB awal) dan uji dengan file nyata.
+7. Set batas file sesuai kontrak API (4 MB awal) dan uji dengan file nyata.
 8. Buat S3 access key dari pengaturan Supabase Storage S3. Simpan key/secret hanya di environment Laravel.
 
 ### Mengapa Session Pooler?

@@ -339,7 +339,7 @@ Field:
 
 | Field | Type | Aturan |
 |---|---|---|
-| `file` | File | Wajib, gambar yang didukung, ukuran maksimum awal 8 MB (rekomendasi) |
+| `file` | File | Wajib, gambar yang didukung, ukuran maksimum awal 4 MB (rekomendasi) |
 
 Validasi server memeriksa isi/MIME file, ukuran, dan dimensi; jangan hanya mempercayai ekstensi dari nama file. Gunakan nama object yang dibuat server. File disimpan ke object storage, lalu metadata dibuat pada tabel `media_files`.
 
@@ -727,12 +727,12 @@ return [
         'required',
         File::image()
             ->types(['jpg', 'jpeg', 'png', 'webp'])
-            ->max('8mb'),
+            ->max('4mb'),
     ],
 ];
 ```
 
-Batas 8 MB dan format yang diizinkan adalah rekomendasi MVP, bukan batas yang sudah disepakati. Uji ukuran, resolusi, orientasi, kompresi, dan kebutuhan foto AI sebelum menetapkan angka produksi. Jangan menggunakan nama file dari client sebagai nama object storage; buat nama unik di server.
+Batas 4 MB dan format yang diizinkan adalah rekomendasi MVP, bukan batas yang sudah disepakati. Uji ukuran, resolusi, orientasi, kompresi, dan kebutuhan foto AI sebelum menetapkan angka produksi. Jangan menggunakan nama file dari client sebagai nama object storage; buat nama unik di server.
 
 # 8. Routing Laravel – kerangka awal
 
@@ -1109,7 +1109,7 @@ Gunakan Feature Tests Laravel untuk HTTP flow, unit test untuk service/business 
 - Laravel 13.x + Sanctum bila PHP >= 8.3.
 - Android memakai Bearer token; dashboard memakai session atau Sanctum SPA cookie.
 - Upload media melalui backend untuk MVP.
-- Maksimal 5 gambar per laporan dan 8 MB per gambar sebagai nilai awal yang harus diuji.
+- Maksimal 5 gambar per laporan dan 4 MB per gambar sebagai nilai awal yang harus diuji.
 - Foto primary saja dianalisis terlebih dahulu pada MVP.
 - Volunteer memberi rekomendasi; admin memegang keputusan final pada tahap awal.
 - Menambah tabel `idempotency_keys`.
