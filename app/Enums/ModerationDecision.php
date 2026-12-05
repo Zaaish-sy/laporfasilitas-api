@@ -51,16 +51,28 @@ enum ModerationDecision: string
         };
     }
 
-    /** Reason written to the status history. Free-text moderator notes stay in moderation_reviews. */
-    public function historyReason(): string
+    /**
+     * Reason written to the status history. Approving and hiding keep a fixed sentence and their
+     * notes stay in moderation_reviews. Rejecting and asking for a revision are addressed to the
+     * report's author, who can only read the history, so for those the moderator's notes are the reason.
+     */
+    public function historyReason(?string $notes = null): string
     {
         return match ($this) {
             self::Approve => 'Disetujui dan dipublikasikan oleh moderator',
-            self::Reject => 'Ditolak oleh moderator',
-            self::RequestRevision => 'Dikembalikan kepada pelapor untuk direvisi',
+            self::Reject => self::notesOr($notes, 'Ditolak oleh moderator'),
+            self::RequestRevision => self::notesOr($notes, 'Dikembalikan kepada pelapor untuk direvisi'),
             self::Hide => 'Disembunyikan dari publik oleh admin',
             self::RecommendApprove, self::RecommendReject => '',
         };
+    }
+
+    /** Notes are required for these decisions, so the fixed sentence is only a safety net. */
+    private static function notesOr(?string $notes, string $fallback): string
+    {
+        $notes = trim((string) $notes);
+
+        return $notes === '' ? $fallback : $notes;
     }
 
     public function isAllowedFor(Report $report): bool

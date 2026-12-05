@@ -45,7 +45,7 @@ class ModerateReportService
                     $report->id,
                     $reviewer,
                     $decision->statusChanges(),
-                    $decision->historyReason(),
+                    $decision->historyReason($notes),
                     (int) $report->version,
                 );
             }
