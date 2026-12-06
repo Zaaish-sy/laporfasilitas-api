@@ -83,6 +83,8 @@ class ReportResubmissionApiTest extends TestCase
         // Moderation reviews belong to moderators: a resubmission adds none.
         $this->assertSame(1, DB::table('moderation_reviews')->where('report_id', $report->id)->count());
 
+        // The guard still holds the owner from the request above.
+        $this->app['auth']->forgetGuards();
         $admin = $this->createUserWithRole('admin');
         $this->withToken($this->tokenFor($admin))
             ->getJson('/api/v1/admin/reports/review-queue')
