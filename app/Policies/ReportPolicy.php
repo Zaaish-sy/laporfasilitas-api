@@ -23,6 +23,12 @@ class ReportPolicy
         return $user->account_status === 'active' && $user->hasRole('user');
     }
 
+    /** Only the author may resubmit, and only while the account is active. */
+    public function resubmit(User $user, Report $report): bool
+    {
+        return $user->account_status === 'active' && $user->id === $report->user_id;
+    }
+
     public function review(User $user): bool
     {
         return $user->account_status === 'active' && ($user->hasRole('admin') || $user->hasRole('volunteer'));

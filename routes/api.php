@@ -39,6 +39,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware(['throttle:report-create', IdempotencyKeyMiddleware::class])
             ->name('reports.store');
 
+        Route::post('/me/reports/{report}/resubmissions', [ReportController::class, 'resubmit'])
+            ->middleware(['throttle:report-resubmit', IdempotencyKeyMiddleware::class])
+            ->name('reports.resubmit');
+
         Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/reports/review-queue', [ModerationController::class, 'queue'])->name('reports.review-queue');
             Route::post('/reports/{report}/moderation', [ModerationController::class, 'store'])->name('reports.moderation');
