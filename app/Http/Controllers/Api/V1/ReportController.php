@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\NearbyReportsRequest;
+use App\Http\Requests\Reports\ResubmitReportRequest;
 use App\Http\Requests\Reports\StoreReportRequest;
 use App\Http\Resources\AiAnalysisResource;
 use App\Http\Resources\ReportResource;
@@ -11,6 +12,7 @@ use App\Http\Resources\StatusHistoryResource;
 use App\Models\AiAnalysis;
 use App\Models\Report;
 use App\Services\Reports\CreateReportService;
+use App\Services\Reports\ResubmitReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -128,6 +130,17 @@ class ReportController extends Controller
                 'created_at' => $report->created_at?->toISOString(),
             ],
         ], 202);
+    }
+
+    /** The author answers a "needs revision" decision. Authorization lives in the request. */
+    public function resubmit(
+        ResubmitReportRequest $request,
+        Report $report,
+        ResubmitReportService $service,
+    ): ReportResource {
+        $updated = $service->handle($report->id, $request->user(), $request->validated());
+
+        return new ReportResource($updated);
     }
 
     public function show(Request $request, Report $report): ReportResource

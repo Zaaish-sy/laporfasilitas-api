@@ -23,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perHour(5)->by($request->user()?->id ?: $request->ip());
         });
 
+        RateLimiter::for('report-resubmit', function (Request $request) {
+            return Limit::perHour((int) config('laporfasilitas.rate_limits.report_resubmit_per_hour'))
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
         RateLimiter::for('uploads', function (Request $request) {
             return Limit::perHour(20)->by($request->user()?->id ?: $request->ip());
         });

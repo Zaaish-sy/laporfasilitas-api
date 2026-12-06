@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\ModerationDecision;
 use App\Models\Report;
+use App\Support\ReportLimits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class ModerationDecisionRequest extends FormRequest
                 Rule::requiredIf(fn () => $this->requestedDecision()?->requiresNotes() ?? false),
                 'nullable',
                 'string',
-                'max:2000',
+                'max:' . ReportLimits::NOTE_MAX,
             ],
             'expected_version' => ['nullable', 'integer', 'min:1'],
         ];
