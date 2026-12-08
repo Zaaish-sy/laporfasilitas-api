@@ -186,7 +186,7 @@ class AdminDashboardTest extends TestCase
             ->post(route('admin.reports.moderation', $report), [
                 'decision' => 'approve',
                 'notes' => 'Foto dan lokasi sesuai.',
-                'expected_version' => $report->version,
+                'expected_version' => $this->versionOf($report),
             ])
             ->assertRedirect(route('admin.queue'))
             ->assertSessionHas('status');
@@ -210,7 +210,7 @@ class AdminDashboardTest extends TestCase
             ->post(route('admin.reports.moderation', $report), [
                 'decision' => 'reject',
                 'notes' => '',
-                'expected_version' => $report->version,
+                'expected_version' => $this->versionOf($report),
             ])
             ->assertSessionHasErrors('notes');
 
@@ -224,7 +224,7 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($this->createUserWithRole('admin'))
             ->post(route('admin.reports.moderation', $report), [
                 'decision' => 'approve',
-                'expected_version' => $report->version + 1,
+                'expected_version' => $this->versionOf($report) + 1,
             ])
             ->assertRedirect(route('admin.reports.show', $report))
             ->assertSessionHas('error');
@@ -240,7 +240,7 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($this->createUserWithRole('admin'))
             ->post(route('admin.reports.moderation', $report), [
                 'decision' => 'hide',
-                'expected_version' => $report->version,
+                'expected_version' => $this->versionOf($report),
             ])
             ->assertRedirect(route('admin.reports.show', $report))
             ->assertSessionHas('error');
@@ -255,7 +255,7 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($this->createUserWithRole('admin'))
             ->post(route('admin.reports.moderation', $report), [
                 'decision' => 'hide',
-                'expected_version' => $report->version,
+                'expected_version' => $this->versionOf($report),
             ])
             ->assertRedirect(route('admin.published'));
 
@@ -271,7 +271,7 @@ class AdminDashboardTest extends TestCase
             ->post(route('admin.reports.moderation', $report), [
                 'decision' => 'recommend_approve',
                 'notes' => 'Tampak valid.',
-                'expected_version' => $report->version,
+                'expected_version' => $this->versionOf($report),
             ])
             ->assertRedirect(route('admin.queue'));
 
@@ -284,7 +284,7 @@ class AdminDashboardTest extends TestCase
 
         $this->post(route('admin.reports.moderation', $report), [
             'decision' => 'approve',
-            'expected_version' => $report->version,
+            'expected_version' => $this->versionOf($report),
         ])->assertForbidden();
 
         $this->assertSame('pending_review', $report->fresh()->moderation_status);
@@ -299,7 +299,7 @@ class AdminDashboardTest extends TestCase
         $this->get(route('admin.reports.show', $report))->assertForbidden();
         $this->post(route('admin.reports.moderation', $report), [
             'decision' => 'approve',
-            'expected_version' => $report->version,
+            'expected_version' => $this->versionOf($report),
         ])->assertForbidden();
     }
 
@@ -318,6 +318,11 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($this->createUserWithRole('user'))->get($url)->assertForbidden();
     }
 
+    /** A model returned by create() lacks the defaults the database filled in, so read the version back. */
+    private function versionOf(Report $report): int
+    {
+        return (int) $report->fresh()->version;
+    }
     private function pendingReport(): Report
     {
         return $this->createReportWithOwner('Menunggu moderasi', -0.5022, 117.1537, $this->unpublishedState())[0];
