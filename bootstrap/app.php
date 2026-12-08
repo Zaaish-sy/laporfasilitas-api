@@ -22,6 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+
+        // Browser visitors to the dashboard go to its login page. The API keeps answering with JSON.
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson() ? null : route('admin.login'),
+        );
+        $middleware->redirectUsersTo(fn () => route('admin.queue'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
