@@ -15,21 +15,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $this->replaceDecisionConstraint(self::WITH_UNHIDE);
+        $this->replaceDecisionConstraint(self::WITH_UNHIDE, validateExistingRows: true);
     }
 
+    /**
+     * The old list goes back as NOT VALID: it applies to new rows only, so rows that already use
+     * 'unhide' stay as they are. A rollback must neither fail (the test suite rolls back after
+     * every test) nor delete history.
+     */
     public function down(): void
     {
-        // Rows that already use 'unhide' would break the old list. Stop rather than lose history.
-        if (DB::table('laporfasilitas.moderation_reviews')->where('decision', 'unhide')->exists()) {
-            throw new RuntimeException('Cannot roll back: moderation_reviews already holds unhide decisions.');
-        }
-
-        $this->replaceDecisionConstraint(self::WITHOUT_UNHIDE);
+        $this->replaceDecisionConstraint(self::WITHOUT_UNHIDE, validateExistingRows: false);
     }
 
     /** Looks the old constraint up by its content, so its generated name does not matter. */
-    private function replaceDecisionConstraint(string $allowed): void
+    private function replaceDecisionConstraint(string $allowed, bool $validateExistingRows): void
     {
         $sql = <<<'SQL'
 DO $$
@@ -46,11 +46,15 @@ BEGIN
     END LOOP;
 
     ALTER TABLE laporfasilitas.moderation_reviews
-        ADD CONSTRAINT moderation_reviews_decision_check CHECK (decision IN (__ALLOWED__));
+        ADD CONSTRAINT moderation_reviews_decision_check CHECK (decision IN (__ALLOWED__)) __NOT_VALID__;
 END
 $$;
 SQL;
 
-        DB::unprepared(str_replace('__ALLOWED__', $allowed, $sql));
+        DB::unprepared(str_replace(
+            ['__ALLOWED__', '__NOT_VALID__'],
+            [$allowed, $validateExistingRows ? '' : 'NOT VALID'],
+            $sql,
+        ));
     }
 };
