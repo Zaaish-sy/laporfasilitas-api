@@ -10,6 +10,7 @@ enum ModerationDecision: string
     case Reject = 'reject';
     case RequestRevision = 'request_revision';
     case Hide = 'hide';
+    case Unhide = 'unhide';
     case RecommendApprove = 'recommend_approve';
     case RecommendReject = 'recommend_reject';
 
@@ -47,6 +48,7 @@ enum ModerationDecision: string
             self::Reject => ['moderation_status' => 'rejected'],
             self::RequestRevision => ['moderation_status' => 'needs_revision'],
             self::Hide => ['publication_status' => 'hidden'],
+            self::Unhide => ['publication_status' => 'published'],
             self::RecommendApprove, self::RecommendReject => [],
         };
     }
@@ -63,6 +65,7 @@ enum ModerationDecision: string
             self::Reject => self::notesOr($notes, 'Ditolak oleh moderator'),
             self::RequestRevision => self::notesOr($notes, 'Dikembalikan kepada pelapor untuk direvisi'),
             self::Hide => 'Disembunyikan dari publik oleh admin',
+            self::Unhide => 'Dipulihkan ke publik oleh admin',
             self::RecommendApprove, self::RecommendReject => '',
         };
     }
@@ -80,6 +83,8 @@ enum ModerationDecision: string
         return match ($this) {
             self::Hide => $report->moderation_status === 'approved'
                 && $report->publication_status === 'published',
+            self::Unhide => $report->moderation_status === 'approved'
+                && $report->publication_status === 'hidden',
             default => $report->moderation_status === 'pending_review',
         };
     }

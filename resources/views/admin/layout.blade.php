@@ -70,6 +70,7 @@
             <nav>
                 <a href="{{ route('admin.queue') }}" @class(['active' => request()->routeIs('admin.queue')])>Antrean review</a>
                 <a href="{{ route('admin.published') }}" @class(['active' => request()->routeIs('admin.published')])>Laporan terbit</a>
+                <a href="{{ route('admin.hidden') }}" @class(['active' => request()->routeIs('admin.hidden')])>Disembunyikan</a>
             </nav>
             <form method="post" action="{{ route('admin.logout') }}">
                 @csrf
