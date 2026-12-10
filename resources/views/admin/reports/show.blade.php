@@ -3,7 +3,7 @@
 @section('title', $report->title)
 
 @section('content')
-    <p><a href="{{ $report->moderation_status === 'pending_review' ? route('admin.queue') : route('admin.published') }}">&larr; Kembali ke daftar</a></p>
+    <p><a href="{{ $report->moderation_status === 'pending_review' ? route('admin.queue') : ($report->publication_status === 'hidden' ? route('admin.hidden') : route('admin.published')) }}">&larr; Kembali ke daftar</a></p>
 
     <h1>{{ $report->title }}</h1>
 
@@ -96,7 +96,7 @@
                             name="decision"
                             value="{{ $decision['value'] }}"
                             @class(['btn', 'secondary' => ! in_array($decision['value'], ['approve', 'recommend_approve'], true), 'danger' => in_array($decision['value'], ['reject', 'hide'], true)])
-                            @if (in_array($decision['value'], ['reject', 'hide'], true))
+                            @if (in_array($decision['value'], ['reject', 'hide', 'unhide'], true))
                                 onclick="return confirm('Lanjutkan keputusan ini?')"
                             @endif
                         >{{ $decision['label'] }}</button>

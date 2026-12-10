@@ -36,7 +36,7 @@ Kontrak lengkap (isian, kode galat, aturan versi) ada di dokumen API Contract pr
 
 ## Peran
 
-`user`, `volunteer`, `admin` (dibuat oleh `RoleSeeder`). Admin dapat menyetujui, menolak, meminta revisi, dan menyembunyikan laporan; volunteer hanya memberi rekomendasi. Semua keputusan ditulis bersama riwayat status, review, dan audit dalam satu transaksi. Riwayat status dan `audit_logs` bersifat append-only (dijaga trigger).
+`user`, `volunteer`, `admin` (dibuat oleh `RoleSeeder`). Admin dapat menyetujui, menolak, meminta revisi, menyembunyikan, dan memulihkan laporan yang disembunyikan; volunteer hanya memberi rekomendasi. Semua keputusan ditulis bersama riwayat status, review, dan audit dalam satu transaksi. Riwayat status dan `audit_logs` bersifat append-only (dijaga trigger).
 
 Memberi peran pada pengguna yang sudah terdaftar, misalnya lewat `php artisan tinker`:
 
@@ -46,7 +46,7 @@ App\Models\User::where('email', 'alamat@example.com')->first()->assignRole('admi
 
 ## Dashboard moderasi
 
-Tersedia di `/admin` untuk admin dan volunteer: antrean review, laporan terbit, detail dengan foto dan riwayat keputusan, serta formulir keputusan. Login memakai sesi cookie terenkripsi dengan CSRF; login dibatasi 6 percobaan per menit. Di produksi atur:
+Tersedia di `/admin` untuk admin dan volunteer: antrean review, laporan terbit, laporan disembunyikan, detail dengan foto dan riwayat keputusan, serta formulir keputusan. Login memakai sesi cookie terenkripsi dengan CSRF; login dibatasi 6 percobaan per menit. Di produksi atur:
 
 ```
 SESSION_DRIVER=cookie
@@ -92,5 +92,5 @@ Folder `docs/` memuat dokumen desain awal (Backend API Design v1.0, Backend Foun
 
 - Endpoint bukti penyelesaian, klaim, konfirmasi komunitas, dan pembukaan kembali laporan belum dibangun.
 - Dashboard hanya mencakup moderasi (tanpa statistik, manajemen pengguna dan kategori, atau tampilan audit log).
-- Tidak ada keputusan untuk membatalkan penyembunyian laporan.
+
 - Analisis AI belum aktif.

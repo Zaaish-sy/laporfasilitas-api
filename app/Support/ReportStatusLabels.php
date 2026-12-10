@@ -46,6 +46,7 @@ final class ReportStatusLabels
             'reject' => 'Ditolak',
             'request_revision' => 'Diminta revisi',
             'hide' => 'Disembunyikan',
+            'unhide' => 'Dipulihkan ke publik',
             'recommend_approve' => 'Direkomendasikan setuju',
             'recommend_reject' => 'Direkomendasikan tolak',
             default => (string) $decision,

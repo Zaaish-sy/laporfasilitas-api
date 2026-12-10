@@ -40,7 +40,7 @@ class ReportDecisionController extends Controller
         }
 
         return redirect()
-            ->route($decision === ModerationDecision::Hide ? 'admin.published' : 'admin.queue')
+            ->route(in_array($decision, [ModerationDecision::Hide, ModerationDecision::Unhide], true) ? 'admin.published' : 'admin.queue')
             ->with('status', $this->successMessage($decision));
     }
 
@@ -51,6 +51,7 @@ class ReportDecisionController extends Controller
             ModerationDecision::Reject => 'Laporan ditolak.',
             ModerationDecision::RequestRevision => 'Laporan dikembalikan kepada pelapor untuk direvisi.',
             ModerationDecision::Hide => 'Laporan disembunyikan dari publik.',
+            ModerationDecision::Unhide => 'Laporan dipulihkan ke publik.',
             ModerationDecision::RecommendApprove, ModerationDecision::RecommendReject => 'Rekomendasi Anda tercatat.',
         };
     }

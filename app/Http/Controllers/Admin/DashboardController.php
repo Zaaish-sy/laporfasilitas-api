@@ -44,6 +44,21 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** Hidden reports, most recently changed first, so one can be restored. */
+    public function hidden(): View
+    {
+        return view('admin.reports.index', [
+            'tab' => 'hidden',
+            'heading' => 'Laporan disembunyikan',
+            'empty' => 'Tidak ada laporan yang disembunyikan.',
+            'reports' => Report::query()
+                ->with(['category', 'images'])
+                ->where('publication_status', 'hidden')
+                ->orderByDesc('updated_at')
+                ->paginate(self::PAGE_SIZE),
+        ]);
+    }
+
     public function show(Request $request, Report $report): View
     {
         $report->load([
@@ -77,6 +92,7 @@ class DashboardController extends Controller
                 [ModerationDecision::Reject, 'Tolak'],
                 [ModerationDecision::RequestRevision, 'Minta revisi'],
                 [ModerationDecision::Hide, 'Sembunyikan dari publik'],
+                [ModerationDecision::Unhide, 'Pulihkan ke publik'],
             ]
             : [
                 [ModerationDecision::RecommendApprove, 'Rekomendasikan setujui'],

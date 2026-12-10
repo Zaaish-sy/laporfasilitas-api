@@ -23,6 +23,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
         Route::get('/', [DashboardController::class, 'queue'])->name('queue');
         Route::get('/terbit', [DashboardController::class, 'published'])->name('published');
+        Route::get('/disembunyikan', [DashboardController::class, 'hidden'])->name('hidden');
         Route::get('/reports/{report}', [DashboardController::class, 'show'])->name('reports.show');
         Route::post('/reports/{report}/moderation', [ReportDecisionController::class, 'store'])->name('reports.moderation');
         // Same controller as the API. Under the web guard it sees the signed-in moderator, which is
