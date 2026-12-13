@@ -82,7 +82,7 @@ Tes fitur butuh PostgreSQL. CI GitHub Actions (`.github/workflows/tests.yml`) me
 php artisan test
 ```
 
-Per 10 Desember 2026 suite berisi 84 tes dan semuanya lulus di CI.
+Per 13 Desember 2026 suite berisi 96 tes dan semuanya lulus di CI.
 
 ## Dokumentasi
 
